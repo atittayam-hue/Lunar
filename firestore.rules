@@ -1,0 +1,131 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'atittaya.m@bu.ac.th';
+    }
+
+    function isValidBanquetRecord(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'playerName',
+          'persona',
+          'badgeTitle',
+          'householdSize',
+          'itemCount',
+          'categoriesCovered',
+          'filialScore',
+          'ecoScore',
+          'harmonyScore',
+          'totalCarbonKg',
+          'carbonSavedPercent',
+          'totalPm25Grams',
+          'pm25SavedPercent',
+          'estimatedWasteKg',
+          'wasteSavedPercent',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'playerName',
+          'persona',
+          'badgeTitle',
+          'householdSize',
+          'itemCount',
+          'categoriesCovered',
+          'filialScore',
+          'ecoScore',
+          'harmonyScore',
+          'totalCarbonKg',
+          'carbonSavedPercent',
+          'totalPm25Grams',
+          'pm25SavedPercent',
+          'estimatedWasteKg',
+          'wasteSavedPercent',
+          'createdAt'
+        ])
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.playerName is string
+        && data.playerName.size() >= 1
+        && data.playerName.size() <= 40
+        && data.persona in ['agong', 'caishen']
+        && data.badgeTitle is string
+        && data.badgeTitle.size() >= 1
+        && data.badgeTitle.size() <= 80
+        && data.householdSize is int
+        && data.householdSize >= 1
+        && data.householdSize <= 50
+        && data.itemCount is int
+        && data.itemCount >= 1
+        && data.itemCount <= 20
+        && data.categoriesCovered is int
+        && data.categoriesCovered >= 0
+        && data.categoriesCovered <= 5
+        && data.filialScore is int
+        && data.filialScore >= 0
+        && data.filialScore <= 100
+        && data.ecoScore is int
+        && data.ecoScore >= 0
+        && data.ecoScore <= 100
+        && data.harmonyScore is int
+        && data.harmonyScore >= 0
+        && data.harmonyScore <= 100
+        && data.totalCarbonKg is number
+        && data.totalCarbonKg >= -5
+        && data.totalCarbonKg <= 200
+        && data.carbonSavedPercent is int
+        && data.carbonSavedPercent >= 0
+        && data.carbonSavedPercent <= 110
+        && data.totalPm25Grams is number
+        && data.totalPm25Grams >= 0
+        && data.totalPm25Grams <= 200
+        && data.pm25SavedPercent is int
+        && data.pm25SavedPercent >= 0
+        && data.pm25SavedPercent <= 100
+        && data.estimatedWasteKg is number
+        && data.estimatedWasteKg >= 0
+        && data.estimatedWasteKg <= 100
+        && data.wasteSavedPercent is int
+        && data.wasteSavedPercent >= 0
+        && data.wasteSavedPercent <= 100
+        && data.createdAt == request.time;
+    }
+
+    match /banquetRecords/{recordId} {
+      // Public non-PII leaderboard entries (only nickname and game sustainability stats)
+      allow get: if isValidId(recordId);
+      allow list: if resource.data.harmonyScore >= 0
+        && resource.data.harmonyScore <= 100;
+
+      // Nickname-only submission: strictly schema-validated, bounded, and immutable once created
+      allow create: if isValidId(recordId)
+        && isValidBanquetRecord(incoming());
+
+      allow update: if false;
+      allow delete: if isValidId(recordId) && isAdmin();
+    }
+  }
+}

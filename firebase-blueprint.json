@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "BanquetRecord": {
+      "title": "BanquetRecord",
+      "description": "A completed Zero-Waste Chinese New Year banquet arrangement score and sustainability stats submitted by a player.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Browser-generated player session identifier (no PII).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Public display nickname chosen by the player (no PII).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "persona": {
+          "type": "string",
+          "description": "AI persona who judged the banquet.",
+          "enum": ["agong", "caishen"]
+        },
+        "badgeTitle": {
+          "type": "string",
+          "description": "Honorary household title awarded by the AI persona.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "householdSize": {
+          "type": "integer",
+          "description": "Number of household members eating after the ceremony."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Total offering items placed on the banquet table."
+        },
+        "categoriesCovered": {
+          "type": "integer",
+          "description": "Distinct traditional offering categories represented (0-5)."
+        },
+        "filialScore": {
+          "type": "integer",
+          "description": "Filial piety score (0-100)."
+        },
+        "ecoScore": {
+          "type": "integer",
+          "description": "Sustainability score (0-100)."
+        },
+        "harmonyScore": {
+          "type": "integer",
+          "description": "Overall balance score (0-100)."
+        },
+        "totalCarbonKg": {
+          "type": "number",
+          "description": "Total carbon footprint in kg CO2e."
+        },
+        "carbonSavedPercent": {
+          "type": "integer",
+          "description": "Percentage of carbon reduced vs traditional banquet."
+        },
+        "totalPm25Grams": {
+          "type": "number",
+          "description": "Total PM 2.5 emitted in grams."
+        },
+        "pm25SavedPercent": {
+          "type": "integer",
+          "description": "Percentage of PM 2.5 reduced vs traditional banquet."
+        },
+        "estimatedWasteKg": {
+          "type": "number",
+          "description": "Estimated food waste in kg."
+        },
+        "wasteSavedPercent": {
+          "type": "integer",
+          "description": "Percentage of food waste prevented vs traditional banquet."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was saved."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "playerName",
+        "persona",
+        "badgeTitle",
+        "householdSize",
+        "itemCount",
+        "categoriesCovered",
+        "filialScore",
+        "ecoScore",
+        "harmonyScore",
+        "totalCarbonKg",
+        "carbonSavedPercent",
+        "totalPm25Grams",
+        "pm25SavedPercent",
+        "estimatedWasteKg",
+        "wasteSavedPercent",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/banquetRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/BanquetRecord" },
+      "description": "Publicly readable and creatable leaderboard records of player banquet statistics; deletable only by the verified host admin."
+    }
+  }
+}
